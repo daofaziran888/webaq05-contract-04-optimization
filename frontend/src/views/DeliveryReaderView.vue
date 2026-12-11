@@ -45,6 +45,12 @@ const sectionId = ref('')
 const replacement = ref('')
 let selection = 0
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`
+}
+
 function resetCopy() {
   copy.value = null
   sectionId.value = ''
@@ -72,7 +78,8 @@ async function openDispatch(event: Event) {
     const received = readDispatchFile(await file.text())
     if (request === selection) {
       bundle.value = received.copies
-      message.value = `交接批次 ${received.batch}：${received.copies.length} 份签发件。`
+      const step = received.sequence ? `第 ${received.sequence} 次交接，` : ''
+      message.value = `交接批次 ${received.batch}：${step}${received.copies.length} 份签发件，${formatBytes(file.size)} / 上限 2.00 MiB。`
     }
   } catch (error) {
     if (request === selection) message.value = error instanceof Error ? error.message : '交接包无法打开'
